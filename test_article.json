@@ -1,0 +1,12 @@
+{
+  "title": "Beispielartikel",
+  "url": "https://example.com/article",
+  "hostname": "example.com",
+  "timestamp": "2025-08-07T10:00:00Z",
+  "description": "Eine kurze Beschreibung.",
+  "keywords": "test, weaviate, artikel",
+  "lang": "de",
+  "h1": "Hauptüberschrift",
+  "h2": ["Unterpunkt 1", "Unterpunkt 2"],
+  "text": "Dies ist der vollständige Text des Artikels zur Demonstration."
+}
