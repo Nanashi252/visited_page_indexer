@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
                     Property(name="h2", data_type=DataType.TEXT_ARRAY),
                     Property(name="text", data_type=DataType.TEXT)
                 ],
-                vector_config=[Configure.NamedVectors.none(name="default")]
+                vectorizer_config = Configure.Vectorizer.none()
             )   
             print("✅ Collection erstellt.")
         else:
@@ -166,5 +166,48 @@ def debug_count():
 @app.get("/debug/list")
 def debug_list(limit: int = 10):
     coll = client.collections.get(COLLECTION_NAME)
-    res = coll.query.bm25(query="*", limit=limit, return_properties=["title","url","text"])
-    return [{"title": o.properties.get("title"), "url": o.properties.get("url")} for o in res.objects or []]
+    res = coll.query.fetch_objects(
+        limit=limit,
+        return_properties=["title","url","text"]
+    )
+    return [{"title": o.properties.get("title"), "url": o.properties.get("url")} for o in (res.objects or [])]
+
+
+
+# --- DEBUG ENDPOINTS to be deleted!!!
+"""
+@app.get("/debug/env")
+def debug_env():
+    return {
+        "weaviate_url": WEAVIATE_URL,
+        "collection_name": COLLECTION_NAME
+    }
+
+@app.get("/debug/collections")
+def debug_collections():
+    cols = client.collections.list_all()
+    return {"collections": cols}
+
+@app.post("/admin/create_if_missing")
+def admin_create_if_missing():
+    cols = client.collections.list_all()
+    if COLLECTION_NAME in cols:
+        return {"ok": True, "message": f"'{COLLECTION_NAME}' already exists"}
+    client.collections.create(
+        name=COLLECTION_NAME,
+        properties=[
+            Property(name="title", data_type=DataType.TEXT),
+            Property(name="url", data_type=DataType.TEXT),
+            Property(name="hostname", data_type=DataType.TEXT),
+            Property(name="timestamp", data_type=DataType.DATE),
+            Property(name="description", data_type=DataType.TEXT),
+            Property(name="keywords", data_type=DataType.TEXT),
+            Property(name="lang", data_type=DataType.TEXT),
+            Property(name="h1", data_type=DataType.TEXT),
+            Property(name="h2", data_type=DataType.TEXT_ARRAY),
+            Property(name="text", data_type=DataType.TEXT),
+        ],
+        vector_config=[Configure.NamedVectors.none(name="default")]
+    )
+    return {"ok": True, "message": f"created '{COLLECTION_NAME}'"}
+"""
